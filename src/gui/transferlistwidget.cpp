@@ -243,6 +243,30 @@ TransferListModel *TransferListWidget::getSourceModel() const
     return m_listModel;
 }
 
+void TransferListWidget::resetFilters()
+{
+    applyStatusFilter(TorrentFilter::All);
+    applyCategoryFilter({});
+    applyTagFilter(std::nullopt);
+    applyTrackerFilter(std::nullopt);
+    applyAnnounceStatusFilter(std::nullopt);
+    emit filtersReset();
+}
+
+bool TransferListWidget::selectTorrent(BitTorrent::Torrent *const torrent)
+{
+    const QModelIndex index = m_sortFilterModel->mapFromSource(m_listModel->torrentIndex(torrent));
+    if (!index.isValid())
+        return false;
+
+    // scrollTo() doesn't work with an index located in a hidden column,
+    // so use the leftmost column that is currently shown
+    const QModelIndex columnIndex = index.siblingAtColumn(header()->logicalIndexAt(0));
+    selectionModel()->setCurrentIndex(columnIndex, (QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows));
+    scrollTo(columnIndex);
+    return true;
+}
+
 void TransferListWidget::previewFile(const Path &filePath)
 {
     Utils::Gui::openPath(filePath);

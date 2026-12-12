@@ -61,6 +61,8 @@ public:
     TransferListWidget(IGUIApplication *app, QWidget *parent);
     ~TransferListWidget() override;
     TransferListModel *getSourceModel() const;
+    void resetFilters();
+    bool selectTorrent(BitTorrent::Torrent *torrent);
 
 public slots:
     void setSelectionCategory(const QString &category);
@@ -108,6 +110,7 @@ public slots:
 
 signals:
     void currentTorrentChanged(BitTorrent::Torrent *torrent);
+    void filtersReset();
 
 private slots:
     void torrentDoubleClicked();

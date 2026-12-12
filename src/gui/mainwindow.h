@@ -110,6 +110,9 @@ public:
     void activate();
     void cleanup();
 
+    // Shows the torrent in the transfer list, resetting the filters that hide it
+    void showTorrent(const BitTorrent::TorrentID &id);
+
 private slots:
     void showFilterContextMenu();
     void desktopNotificationClicked();

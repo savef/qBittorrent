@@ -680,6 +680,12 @@ BitTorrent::Torrent *TransferListModel::torrentHandle(const QModelIndex &index) 
     return m_torrents.get<ByIndex>().at(index.row());
 }
 
+QModelIndex TransferListModel::torrentIndex(BitTorrent::Torrent *const torrent) const
+{
+    const int row = getTorrentRow(torrent);
+    return (row >= 0) ? index(row, 0) : QModelIndex();
+}
+
 void TransferListModel::handleTorrentAboutToBeRemoved(BitTorrent::Torrent *const torrent)
 {
     const int row = getTorrentRow(torrent);

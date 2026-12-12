@@ -66,6 +66,10 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
 
     {
         auto *statusFilterWidget = new StatusFilterWidget(this, transferList);
+        connect(transferList, &TransferListWidget::filtersReset, statusFilterWidget, [statusFilterWidget]
+        {
+            statusFilterWidget->setCurrentRow(TorrentFilter::All, QItemSelectionModel::ClearAndSelect);
+        });
         auto *item = new TransferListFiltersWidgetItem(tr("Status"), statusFilterWidget, this);
         item->setChecked(pref->getStatusFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, statusFilterWidget, &StatusFilterWidget::toggleFilter);
@@ -86,6 +90,10 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
                 , transferList, &TransferListWidget::forceStartVisibleTorrents);
         connect(categoryFilterWidget, &CategoryFilterWidget::categoryChanged
                 , transferList, &TransferListWidget::applyCategoryFilter);
+        connect(transferList, &TransferListWidget::filtersReset, categoryFilterWidget, [categoryFilterWidget]
+        {
+            categoryFilterWidget->setCurrentIndex(categoryFilterWidget->model()->index(0, 0));
+        });
 
         auto *item = new TransferListFiltersWidgetItem(tr("Categories"), categoryFilterWidget, this);
         item->setChecked(pref->getCategoryFilterState());
@@ -109,6 +117,10 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
                 , transferList, &TransferListWidget::forceStartVisibleTorrents);
         connect(tagFilterWidget, &TagFilterWidget::tagChanged
                 , transferList, &TransferListWidget::applyTagFilter);
+        connect(transferList, &TransferListWidget::filtersReset, tagFilterWidget, [tagFilterWidget]
+        {
+            tagFilterWidget->setCurrentIndex(tagFilterWidget->model()->index(0, 0));
+        });
 
         auto *item = new TransferListFiltersWidgetItem(tr("Tags"), tagFilterWidget, this);
         item->setChecked(pref->getTagFilterState());
@@ -124,6 +136,10 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
 
     {
         m_trackersFilterWidget = new TrackersFilterWidget(this, transferList, downloadFavicon);
+        connect(transferList, &TransferListWidget::filtersReset, m_trackersFilterWidget, [this]
+        {
+            m_trackersFilterWidget->setCurrentRow(0, QItemSelectionModel::ClearAndSelect);
+        });
 
         auto *item = new TransferListFiltersWidgetItem(tr("Trackers"), m_trackersFilterWidget, this);
         item->setChecked(pref->getTrackerFilterState());
@@ -146,6 +162,10 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
     const auto createTrackerStatusItem = [this, mainWidgetLayout, trackerStatusItemPos, pref]
     {
         auto *trackerStatusFilterWidget = new TrackerStatusFilterWidget(this, m_transferList);
+        connect(m_transferList, &TransferListWidget::filtersReset, trackerStatusFilterWidget, [trackerStatusFilterWidget]
+        {
+            trackerStatusFilterWidget->setCurrentRow(0, QItemSelectionModel::ClearAndSelect);
+        });
         auto *item = new TransferListFiltersWidgetItem(tr("Tracker status"), trackerStatusFilterWidget, this);
         item->setChecked(pref->getTrackerStatusFilterState());
         connect(item, &TransferListFiltersWidgetItem::toggled, trackerStatusFilterWidget, &TrackerStatusFilterWidget::toggleFilter);

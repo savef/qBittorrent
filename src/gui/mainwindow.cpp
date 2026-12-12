@@ -1382,6 +1382,33 @@ void MainWindow::activate()
     }
 }
 
+void MainWindow::showTorrent(const BitTorrent::TorrentID &id)
+{
+    activate();
+    if (isHidden())
+        return; // UI is still locked
+
+    setWindowState(windowState() & ~Qt::WindowMinimized);
+
+    // Look the torrent up only now, since unlocking the UI could take a while
+    BitTorrent::Torrent *torrent = BitTorrent::Session::instance()->getTorrent(id);
+    if (!torrent)
+        return;
+
+    displayTransferTab();
+
+    if (!m_transferListWidget->selectTorrent(torrent))
+    {
+        // The torrent is hidden by the filters
+        m_columnFilterEdit->clear();
+        applyTransferListFilter();
+        m_transferListWidget->resetFilters();
+        m_transferListWidget->selectTorrent(torrent);
+    }
+
+    m_transferListWidget->setFocus();
+}
+
 void MainWindow::optionsSaved()
 {
     LogMsg(tr("Options saved."));

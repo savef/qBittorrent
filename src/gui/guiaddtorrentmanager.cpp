@@ -29,6 +29,8 @@
 
 #include "guiaddtorrentmanager.h"
 
+#include <QCheckBox>
+#include <QPushButton>
 #include <QScreen>
 
 #include "base/bittorrent/session.h"
@@ -220,25 +222,39 @@ bool GUIAddTorrentManager::processTorrent(const QString &source
             }
 
             const bool isPrivate = torrent->isPrivate() || (hasMetadata && torrentDescr.info()->isPrivate());
-            const QString dialogCaption = tr("Torrent is already present");
+            RaisedMessageBox msgBox {(isPrivate ? QMessageBox::Warning : QMessageBox::Information)
+                    , tr("Torrent is already present"), {}, QMessageBox::Ok, app()->mainWindow()};
+            const QAbstractButton *showButton = msgBox.addButton(tr("Show in transfer list"), QMessageBox::ActionRole);
+            QCheckBox *mergeTrackersCheckBox = nullptr;
             if (isPrivate)
             {
                 // We cannot merge trackers for private torrent but we still notify user
                 // about duplicate torrent if confirmation dialog is enabled.
-                RaisedMessageBox::warning(app()->mainWindow(), dialogCaption
-                        , tr("Torrent '%1' is already in the transfer list. Trackers cannot be merged because it is a private torrent.").arg(torrent->name()));
+                msgBox.setText(tr("Torrent '%1' is already in the transfer list. Trackers cannot be merged because it is a private torrent.").arg(torrent->name()));
             }
             else
             {
-                const bool mergeTrackers = btSession()->isMergeTrackersEnabled();
-                const QMessageBox::StandardButton btn = RaisedMessageBox::question(app()->mainWindow(), dialogCaption
-                        , tr("Torrent '%1' is already in the transfer list. Do you want to merge trackers from new source?").arg(torrent->name())
-                        , (QMessageBox::Yes | QMessageBox::No), (mergeTrackers ? QMessageBox::Yes : QMessageBox::No));
-                if (btn == QMessageBox::Yes)
-                {
-                    torrent->addTrackers(torrentDescr.trackers());
-                    torrent->addUrlSeeds(torrentDescr.urlSeeds());
-                }
+                msgBox.setText(tr("Torrent '%1' is already in the transfer list.").arg(torrent->name()));
+                mergeTrackersCheckBox = new QCheckBox(tr("Merge trackers from the new source"), &msgBox);
+                mergeTrackersCheckBox->setChecked(btSession()->isMergeTrackersEnabled());
+                msgBox.setCheckBox(mergeTrackersCheckBox);
+            }
+            msgBox.setDefaultButton(QMessageBox::Ok);
+            msgBox.setEscapeButton(QMessageBox::Ok);
+
+            const BitTorrent::TorrentID torrentID = torrent->id();
+            msgBox.exec();
+
+            if (mergeTrackersCheckBox && mergeTrackersCheckBox->isChecked())
+            {
+                torrent->addTrackers(torrentDescr.trackers());
+                torrent->addUrlSeeds(torrentDescr.urlSeeds());
+            }
+
+            if (msgBox.clickedButton() == showButton)
+            {
+                if (MainWindow *mainWindow = app()->mainWindow())
+                    mainWindow->showTorrent(torrentID);
             }
         }
         else
