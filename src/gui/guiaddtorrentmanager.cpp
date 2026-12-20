@@ -236,8 +236,13 @@ bool GUIAddTorrentManager::processTorrent(const QString &source
                         , (QMessageBox::Yes | QMessageBox::No), (mergeTrackers ? QMessageBox::Yes : QMessageBox::No));
                 if (btn == QMessageBox::Yes)
                 {
-                    torrent->addTrackers(torrentDescr.trackers());
-                    torrent->addUrlSeeds(torrentDescr.urlSeeds());
+                    // The torrent may have been removed while the dialog was open
+                    torrent = btSession()->findTorrent(infoHash);
+                    if (torrent)
+                    {
+                        torrent->addTrackers(torrentDescr.trackers());
+                        torrent->addUrlSeeds(torrentDescr.urlSeeds());
+                    }
                 }
             }
         }
