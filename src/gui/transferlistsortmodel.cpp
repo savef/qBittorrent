@@ -236,6 +236,7 @@ int TransferListSortModel::compare(const QModelIndex &left, const QModelIndex &r
     case TransferListModel::TR_PRIVATE:
     case TransferListModel::TR_SUPER_SEEDING:
     case TransferListModel::TR_MANAGEMENT_MODE:
+    case TransferListModel::TR_ROOT_FOLDER:
         return compareAsBool(leftValue, rightValue);
 
     case TransferListModel::TR_PEERS:

@@ -1167,6 +1167,7 @@ window.qBittorrent.DynamicTable ??= (() => {
             this.newColumn("private", "", "QBT_TR_JS(Private)QBT_TR[CONTEXT=TransferListModel]", 100, false);
             this.newColumn("super_seeding", "", "QBT_TR_JS(Super Seeding)QBT_TR[CONTEXT=TransferListModel]", 100, false);
             this.newColumn("auto_tmm", "", "QBT_TR_JS(Management Mode)QBT_TR[CONTEXT=TransferListModel]", 100, false);
+            this.newColumn("root_path", "", "QBT_TR_JS(Root Folder)QBT_TR[CONTEXT=TransferListModel]", 100, false);
 
             this.columns["state_icon"].dataProperties[0] = "state";
             this.columns["name"].dataProperties.push("state");
@@ -1577,6 +1578,14 @@ window.qBittorrent.DynamicTable ??= (() => {
                     : "QBT_TR_JS(Manual)QBT_TR[CONTEXT=TransferListModel]";
                 td.textContent = string;
                 td.title = string;
+            };
+
+            // root_path
+            this.columns["root_path"].updateTd = displayYesNo;
+            this.columns["root_path"].compareRows = function(row1, row2) {
+                // sort by the displayed value: "No", "Yes", "N/A"
+                const getOrder = (row) => (row["full_data"].has_metadata ? Number(this.getRowValue(row) !== "") : 2);
+                return compareNumbers(getOrder(row1), getOrder(row2));
             };
         }
 

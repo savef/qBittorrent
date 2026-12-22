@@ -202,6 +202,7 @@ QVariant TransferListModel::headerData(const int section, const Qt::Orientation 
             case TR_PRIVATE: return tr("Private", "Flags private torrents");
             case TR_SUPER_SEEDING: return tr("Super Seeding", "Indicates whether the torrent is super seeding");
             case TR_MANAGEMENT_MODE: return tr("Management Mode", "Torrent management mode (Automatic or Manual)");
+            case TR_ROOT_FOLDER: return tr("Root Folder", "Indicates whether all files of the torrent are inside one top-level folder");
             default: return {};
             }
         }
@@ -459,6 +460,8 @@ QString TransferListModel::displayValue(const BitTorrent::Torrent *torrent, cons
         return torrent->isAutoTMMEnabled()
             ? tr("Automatic", "Torrent management mode")
             : tr("Manual", "Torrent management mode");
+    case TR_ROOT_FOLDER:
+        return boolToString(torrent->hasMetadata() ? std::optional<bool>(!torrent->rootPath().isEmpty()) : std::nullopt);
     }
 
     return {};
@@ -548,6 +551,8 @@ QVariant TransferListModel::internalValue(const BitTorrent::Torrent *torrent, co
         return (torrent->hasMetadata() ? torrent->superSeeding() : QVariant());
     case TR_MANAGEMENT_MODE:
         return torrent->isAutoTMMEnabled();
+    case TR_ROOT_FOLDER:
+        return (torrent->hasMetadata() ? !torrent->rootPath().isEmpty() : QVariant());
     }
 
     return {};
